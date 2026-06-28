@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="vault-dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PixelVault — Premium Image Gallery</title>
+<meta name="description" content="PixelVault is a premium, modern, responsive image gallery built with HTML, CSS and vanilla JavaScript.">
+
+<!-- Google Fonts: Space Grotesk (display), Inter (body), JetBrains Mono (data/labels) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<!-- Font Awesome icons (CSS only, no JS framework) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ================= LOADING SCREEN ================= -->
+<div id="loading-screen" aria-hidden="true">
+  <div class="loader-aperture">
+    <div class="loader-ring"></div>
+    <div class="loader-ring"></div>
+    <div class="loader-ring"></div>
+    <i class="fa-solid fa-cube loader-icon"></i>
+  </div>
+  <p class="loader-text">Opening the vault…</p>
+</div>
+
+<!-- ================= SKIP LINK (a11y) ================= -->
+<a class="skip-link" href="#gallery-section">Skip to gallery</a>
+
+<!-- ================= HEADER ================= -->
+<header class="site-header" id="site-header">
+  <div class="header-inner">
+    <a href="#" class="logo" aria-label="PixelVault home">
+      <span class="logo-mark"><i class="fa-solid fa-cube"></i></span>
+      <span class="logo-text">Pixel<span class="logo-accent">Vault</span></span>
+    </a>
+
+    <div class="search-wrap" role="search">
+      <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
+      <input type="search" id="search-input" placeholder="Search by title or category…" aria-label="Search images by title or category" autocomplete="off">
+      <button id="search-clear-btn" class="search-clear-btn hidden" aria-label="Clear search"><i class="fa-solid fa-xmark"></i></button>
+      <kbd class="search-kbd">Ctrl+F</kbd>
+    </div>
+
+    <nav class="header-actions" aria-label="Primary actions">
+      <button id="upload-btn" class="icon-btn" aria-label="Upload images" data-tooltip="Upload">
+        <i class="fa-solid fa-cloud-arrow-up"></i>
+      </button>
+      <button id="theme-toggle-btn" class="icon-btn" aria-label="Toggle dark and light theme" data-tooltip="Theme">
+        <i class="fa-solid fa-moon"></i>
+      </button>
+      <button id="favorites-nav-btn" class="icon-btn" aria-label="View favorite images" data-tooltip="Favorites">
+        <i class="fa-solid fa-heart"></i>
+        <span class="badge" id="fav-count-badge">0</span>
+      </button>
+      <button id="settings-btn" class="icon-btn" aria-label="Open settings panel" data-tooltip="Settings">
+        <i class="fa-solid fa-sliders"></i>
+      </button>
+    </nav>
+
+    <button id="mobile-nav-toggle" class="icon-btn mobile-only" aria-label="Open menu" aria-expanded="false">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+  </div>
+
+  <!-- Mobile slide-down nav -->
+  <div class="mobile-nav" id="mobile-nav">
+    <div class="search-wrap mobile-search" role="search">
+      <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
+      <input type="search" id="search-input-mobile" placeholder="Search images…" aria-label="Search images by title or category" autocomplete="off">
+    </div>
+    <div class="mobile-nav-actions">
+      <button class="mobile-nav-item" id="upload-btn-mobile"><i class="fa-solid fa-cloud-arrow-up"></i> Upload</button>
+      <button class="mobile-nav-item" id="theme-toggle-btn-mobile"><i class="fa-solid fa-moon"></i> Theme</button>
+      <button class="mobile-nav-item" id="favorites-nav-btn-mobile"><i class="fa-solid fa-heart"></i> Favorites</button>
+      <button class="mobile-nav-item" id="settings-btn-mobile"><i class="fa-solid fa-sliders"></i> Settings</button>
+    </div>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="hero-content">
+    <span class="hero-eyebrow"><i class="fa-solid fa-sparkles"></i> Curated visuals, instantly searchable</span>
+    <h1 class="hero-title">Every image has a place in the <span class="hero-gradient-text">vault.</span></h1>
+    <p class="hero-desc">Browse, favorite and organize a premium collection of photography across nature, tech, food, space and more — search instantly, filter by category, and drop in your own images.</p>
+
+    <div class="hero-stats" id="hero-stats">
+      <div class="hero-stat">
+        <span class="hero-stat-number" id="stat-total-images" data-target="0">0</span>
+        <span class="hero-stat-label">Total Images</span>
+      </div>
+      <div class="hero-stat-divider" aria-hidden="true"></div>
+      <div class="hero-stat">
+        <span class="hero-stat-number" id="stat-favorites" data-target="0">0</span>
+        <span class="hero-stat-label">Favorites</span>
+      </div>
+      <div class="hero-stat-divider" aria-hidden="true"></div>
+      <div class="hero-stat">
+        <span class="hero-stat-number" id="stat-categories" data-target="0">0</span>
+        <span class="hero-stat-label">Categories</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= IMAGE OF THE DAY ================= -->
+<section class="iotd-section" id="iotd-section" aria-label="Image of the day">
+  <div class="iotd-card" id="iotd-card">
+    <!-- populated by JS -->
+  </div>
+</section>
+
+<!-- ================= FILTER BAR ================= -->
+<section class="filter-bar" id="filter-bar">
+  <div class="filter-bar-inner">
+    <div class="category-filters" id="category-filters" role="tablist" aria-label="Filter by category">
+      <!-- buttons injected by JS -->
+    </div>
+    <div class="view-toggles">
+      <button id="favorites-only-btn" class="toggle-chip" aria-pressed="false">
+        <i class="fa-solid fa-heart"></i> Favorites only
+      </button>
+      <button id="layout-toggle-btn" class="toggle-chip" aria-pressed="false" data-tooltip="Masonry layout">
+        <i class="fa-solid fa-table-cells-large"></i> Masonry
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MAIN GALLERY ================= -->
+<main id="gallery-section">
+  <div class="gallery-meta">
+    <span id="results-count">Showing all images</span>
+  </div>
+
+  <div class="gallery-grid" id="gallery-grid" aria-live="polite">
+    <!-- image cards injected by JS, skeletons shown first -->
+  </div>
+
+  <div class="empty-state hidden" id="empty-state">
+    <!-- populated dynamically depending on context -->
+  </div>
+
+  <div class="load-more-wrap">
+    <button id="load-more-btn" class="btn-secondary hidden">
+      <i class="fa-solid fa-arrows-rotate"></i> Load more images
+    </button>
+    <div id="scroll-sentinel"></div>
+  </div>
+</main>
+
+<!-- ================= RECENTLY VIEWED / DOWNLOADED ================= -->
+<section class="recent-section" id="recent-section">
+  <div class="recent-block">
+    <h3><i class="fa-solid fa-clock-rotate-left"></i> Recently viewed</h3>
+    <div class="recent-strip" id="recently-viewed-strip"><p class="recent-empty">Images you open will show up here.</p></div>
+  </div>
+  <div class="recent-block">
+    <h3><i class="fa-solid fa-download"></i> Recently downloaded</h3>
+    <div class="recent-strip" id="recently-downloaded-strip"><p class="recent-empty">Images you download will show up here.</p></div>
+  </div>
+</section>
+
+<!-- ================= STATS DASHBOARD ================= -->
+<section class="stats-dashboard" id="stats-dashboard" aria-label="Gallery statistics">
+  <h2 class="section-title"><i class="fa-solid fa-chart-simple"></i> Statistics</h2>
+  <div class="stats-grid">
+    <div class="stats-card">
+      <i class="fa-solid fa-images"></i>
+      <span class="stats-value" id="dash-total">0</span>
+      <span class="stats-label">Total Images</span>
+    </div>
+    <div class="stats-card">
+      <i class="fa-solid fa-heart"></i>
+      <span class="stats-value" id="dash-favorites">0</span>
+      <span class="stats-label">Favorite Images</span>
+    </div>
+    <div class="stats-card">
+      <i class="fa-solid fa-cloud-arrow-up"></i>
+      <span class="stats-value" id="dash-uploaded">0</span>
+      <span class="stats-label">Uploaded Images</span>
+    </div>
+    <div class="stats-card">
+      <i class="fa-solid fa-download"></i>
+      <span class="stats-value" id="dash-downloaded">0</span>
+      <span class="stats-label">Downloaded Images</span>
+    </div>
+    <div class="stats-card">
+      <i class="fa-solid fa-eye"></i>
+      <span class="stats-value" id="dash-viewed">0</span>
+      <span class="stats-label">Viewed Images</span>
+    </div>
+    <div class="stats-card">
+      <i class="fa-solid fa-play"></i>
+      <span class="stats-value" id="dash-slideshow">Off</span>
+      <span class="stats-label">Slideshow Status</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="logo-mark small"><i class="fa-solid fa-cube"></i></span>
+      <div>
+        <p class="footer-made">Made with <i class="fa-solid fa-heart footer-heart"></i> by Uma Sankari</p>
+        <p class="footer-version">PixelVault — Version 1.0</p>
+      </div>
+    </div>
+    <div class="footer-links">
+      <a href="#" id="shortcuts-help-link"><i class="fa-solid fa-keyboard"></i> Keyboard shortcuts</a>
+      <a href="https://github.com/" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github"></i> GitHub</a>
+      <a href="#gallery-section"><i class="fa-solid fa-arrow-up"></i> Back to top</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ================= LIGHTBOX ================= -->
+<div class="lightbox hidden" id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
+  <div class="lightbox-backdrop" id="lightbox-backdrop"></div>
+  <div class="lightbox-shell">
+
+    <div class="lightbox-topbar">
+      <span class="lightbox-counter" id="lightbox-counter">1 / 24</span>
+      <div class="lightbox-top-actions">
+        <button class="lb-btn" id="lb-slideshow-btn" aria-label="Start slideshow" data-tooltip="Slideshow"><i class="fa-solid fa-play"></i></button>
+        <button class="lb-btn" id="lb-details-btn" aria-label="Toggle image details" data-tooltip="Details"><i class="fa-solid fa-circle-info"></i></button>
+        <button class="lb-btn" id="lb-fullscreen-btn" aria-label="Toggle fullscreen" data-tooltip="Fullscreen"><i class="fa-solid fa-expand"></i></button>
+        <button class="lb-btn" id="lb-close-btn" aria-label="Close viewer" data-tooltip="Close (Esc)"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    </div>
+
+    <button class="lb-nav lb-prev" id="lb-prev-btn" aria-label="Previous image"><i class="fa-solid fa-chevron-left"></i></button>
+    <button class="lb-nav lb-next" id="lb-next-btn" aria-label="Next image"><i class="fa-solid fa-chevron-right"></i></button>
+
+    <div class="lightbox-stage" id="lightbox-stage">
+      <div class="magnifier-glass hidden" id="magnifier-glass"></div>
+      <img id="lightbox-image" src="" alt="" draggable="false">
+    </div>
+
+    <div class="slideshow-progress hidden" id="slideshow-progress"><div class="slideshow-progress-bar" id="slideshow-progress-bar"></div></div>
+
+    <div class="lightbox-toolbar">
+      <button class="lb-btn" id="lb-favorite-btn" aria-label="Toggle favorite" data-tooltip="Favorite (F)"><i class="fa-regular fa-heart"></i></button>
+      <button class="lb-btn" id="lb-zoom-out-btn" aria-label="Zoom out" data-tooltip="Zoom out"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+      <button class="lb-btn" id="lb-zoom-reset-btn" aria-label="Reset zoom" data-tooltip="Reset zoom"><span id="zoom-level-label">100%</span></button>
+      <button class="lb-btn" id="lb-zoom-in-btn" aria-label="Zoom in" data-tooltip="Zoom in"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+      <button class="lb-btn" id="lb-rotate-left-btn" aria-label="Rotate left" data-tooltip="Rotate left"><i class="fa-solid fa-rotate-left"></i></button>
+      <button class="lb-btn" id="lb-rotate-right-btn" aria-label="Rotate right" data-tooltip="Rotate right"><i class="fa-solid fa-rotate-right"></i></button>
+      <button class="lb-btn" id="lb-download-btn" aria-label="Download image" data-tooltip="Download (D)"><i class="fa-solid fa-download"></i></button>
+      <button class="lb-btn" id="lb-share-btn" aria-label="Share image" data-tooltip="Share (S)"><i class="fa-solid fa-share-nodes"></i></button>
+    </div>
+
+    <!-- Details / info panel -->
+    <aside class="details-panel hidden" id="details-panel" aria-label="Image details">
+      <h3 id="details-title">Title</h3>
+      <span class="details-category" id="details-category">Category</span>
+      <p class="details-desc" id="details-description"></p>
+
+      <div class="details-grid">
+        <div><span class="details-label">Resolution</span><span id="details-resolution"></span></div>
+        <div><span class="details-label">File size</span><span id="details-size"></span></div>
+        <div><span class="details-label">Uploaded</span><span id="details-date"></span></div>
+        <div><span class="details-label">Photographer</span><span id="details-photographer"></span></div>
+      </div>
+
+      <div class="details-tags" id="details-tags"></div>
+
+      <div class="details-palette" id="details-palette">
+        <span class="details-label">Color palette</span>
+        <div class="palette-swatches" id="palette-swatches"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- ================= SETTINGS PANEL ================= -->
+<div class="panel-overlay hidden" id="settings-overlay"></div>
+<aside class="settings-panel" id="settings-panel" aria-label="Settings" aria-hidden="true">
+  <div class="panel-header">
+    <h2><i class="fa-solid fa-sliders"></i> Settings</h2>
+    <button class="icon-btn" id="settings-close-btn" aria-label="Close settings"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+
+  <div class="panel-body">
+    <div class="settings-group">
+      <h4>Theme</h4>
+      <div class="theme-grid" id="theme-grid">
+        <button class="theme-swatch" data-theme="vault-dark"><span class="swatch-dot dot-vault-dark"></span>Dark</button>
+        <button class="theme-swatch" data-theme="vault-light"><span class="swatch-dot dot-vault-light"></span>Light</button>
+        <button class="theme-swatch" data-theme="ocean-blue"><span class="swatch-dot dot-ocean-blue"></span>Ocean Blue</button>
+        <button class="theme-swatch" data-theme="sunset-orange"><span class="swatch-dot dot-sunset-orange"></span>Sunset Orange</button>
+        <button class="theme-swatch" data-theme="forest-green"><span class="swatch-dot dot-forest-green"></span>Forest Green</button>
+        <button class="theme-swatch" data-theme="purple-night"><span class="swatch-dot dot-purple-night"></span>Purple Night</button>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <h4>Animation speed</h4>
+      <input type="range" id="animation-speed-slider" min="0.5" max="2" step="0.25" value="1">
+      <div class="slider-labels"><span>Slower</span><span id="animation-speed-value">1×</span><span>Faster</span></div>
+    </div>
+
+    <div class="settings-group toggle-row">
+      <label for="hover-effects-toggle">Hover effects</label>
+      <input type="checkbox" id="hover-effects-toggle" class="switch" checked>
+    </div>
+
+    <div class="settings-group toggle-row">
+      <label for="toast-toggle">Toast notifications</label>
+      <input type="checkbox" id="toast-toggle" class="switch" checked>
+    </div>
+
+    <div class="settings-group">
+      <h4>Data</h4>
+      <button class="btn-secondary full-width" id="clear-favorites-btn"><i class="fa-solid fa-heart-crack"></i> Clear favorites</button>
+      <button class="btn-secondary full-width" id="reset-settings-btn"><i class="fa-solid fa-arrows-rotate"></i> Reset settings</button>
+    </div>
+  </div>
+</aside>
+
+<!-- ================= UPLOAD MODAL ================= -->
+<div class="modal-overlay hidden" id="upload-overlay"></div>
+<div class="modal upload-modal hidden" id="upload-modal" role="dialog" aria-modal="true" aria-label="Upload images">
+  <div class="modal-header">
+    <h2><i class="fa-solid fa-cloud-arrow-up"></i> Upload images</h2>
+    <button class="icon-btn" id="upload-close-btn" aria-label="Close upload dialog"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="modal-body">
+    <div class="dropzone" id="dropzone">
+      <i class="fa-solid fa-cloud-arrow-up dropzone-icon"></i>
+      <p><strong>Drag & drop</strong> images here</p>
+      <p class="dropzone-sub">or</p>
+      <button class="btn-primary" id="browse-files-btn">Browse files</button>
+      <input type="file" id="file-input" accept="image/*" multiple hidden>
+      <p class="dropzone-hint">JPG, PNG, WEBP, GIF — up to 10MB each. Stored only for this session.</p>
+    </div>
+    <div class="upload-preview-grid" id="upload-preview-grid"></div>
+  </div>
+  <div class="modal-footer">
+    <span id="upload-status-text"></span>
+    <button class="btn-primary" id="upload-confirm-btn" disabled>Add to gallery</button>
+  </div>
+</div>
+
+<!-- ================= SHORTCUTS HELP MODAL ================= -->
+<div class="modal-overlay hidden" id="shortcuts-overlay"></div>
+<div class="modal shortcuts-modal hidden" id="shortcuts-modal" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
+  <div class="modal-header">
+    <h2><i class="fa-solid fa-keyboard"></i> Keyboard shortcuts</h2>
+    <button class="icon-btn" id="shortcuts-close-btn" aria-label="Close shortcuts dialog"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="modal-body">
+    <ul class="shortcuts-list">
+      <li><kbd>←</kbd><span>Previous image</span></li>
+      <li><kbd>→</kbd><span>Next image</span></li>
+      <li><kbd>Esc</kbd><span>Close lightbox</span></li>
+      <li><kbd>Space</kbd><span>Play / pause slideshow</span></li>
+      <li><kbd>F</kbd><span>Favorite</span></li>
+      <li><kbd>D</kbd><span>Download</span></li>
+      <li><kbd>S</kbd><span>Share</span></li>
+      <li><kbd>Ctrl</kbd><span>+</span><kbd>F</kbd><span>Focus search</span></li>
+      <li><kbd>Ctrl</kbd><span>+</span><kbd>U</kbd><span>Upload</span></li>
+      <li><kbd>?</kbd><span>Show this help</span></li>
+    </ul>
+  </div>
+</div>
+
+<!-- ================= CONTEXT MENU ================= -->
+<ul class="context-menu hidden" id="context-menu">
+  <li data-action="view"><i class="fa-solid fa-expand"></i> View</li>
+  <li data-action="favorite"><i class="fa-regular fa-heart"></i> Toggle favorite</li>
+  <li data-action="download"><i class="fa-solid fa-download"></i> Download</li>
+  <li data-action="share"><i class="fa-solid fa-share-nodes"></i> Share</li>
+  <li data-action="details"><i class="fa-solid fa-circle-info"></i> View details</li>
+</ul>
+
+<!-- ================= TOASTS ================= -->
+<div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+<!-- ================= FLOATING ACTION BUTTON ================= -->
+<div class="fab-wrap" id="fab-wrap">
+  <div class="fab-menu" id="fab-menu">
+    <button class="fab-item" id="fab-upload" aria-label="Upload"><i class="fa-solid fa-cloud-arrow-up"></i></button>
+    <button class="fab-item" id="fab-theme" aria-label="Toggle theme"><i class="fa-solid fa-moon"></i></button>
+    <button class="fab-item" id="fab-favorites" aria-label="Favorites"><i class="fa-solid fa-heart"></i></button>
+    <button class="fab-item" id="fab-scrolltop" aria-label="Scroll to top"><i class="fa-solid fa-arrow-up"></i></button>
+  </div>
+  <button class="fab-main" id="fab-main" aria-label="Quick actions"><i class="fa-solid fa-plus"></i></button>
+</div>
+
+<!-- card template used by JS to build gallery items -->
+<template id="card-template">
+  <article class="image-card" tabindex="0">
+    <div class="card-media">
+      <div class="skeleton"></div>
+      <img class="card-img" loading="lazy" alt="">
+      <span class="card-category-tag"></span>
+      <div class="card-overlay">
+        <button class="card-action card-fullscreen" aria-label="View fullscreen" data-tooltip="View"><i class="fa-solid fa-expand"></i></button>
+        <button class="card-action card-favorite" aria-label="Favorite" data-tooltip="Favorite"><i class="fa-regular fa-heart"></i></button>
+        <button class="card-action card-download" aria-label="Download" data-tooltip="Download"><i class="fa-solid fa-download"></i></button>
+        <button class="card-action card-share" aria-label="Share" data-tooltip="Share"><i class="fa-solid fa-share-nodes"></i></button>
+        <button class="card-action card-delete" aria-label="Delete" data-tooltip="Delete"><i class="fa-solid fa-trash"></i></button>
+      </div>
+    </div>
+    <div class="card-info">
+      <h3 class="card-title"></h3>
+      <span class="card-meta"></span>
+    </div>
+  </article>
+</template>
+
+<script src="script.js"></script>
+</body>
+</html>
